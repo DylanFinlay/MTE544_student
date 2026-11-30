@@ -322,7 +322,15 @@ def generate_run_plots(run_dir, map_name=None, force=False):
     return created_files
 
 
-def compare_runs(run_dirs, out_path, map_name="room"):
+def _path_length(xy):
+    """Compute total Euclidean arc length of an (N, 2) path."""
+    if len(xy) < 2:
+        return 0.0
+    diffs = np.diff(xy, axis=0)
+    return float(np.sum(np.hypot(diffs[:, 0], diffs[:, 1])))
+
+
+def compare_runs(run_dirs, out_path, map_name="room", planned_only=False, title=None):
     """Overlay two or more runs (e.g., Euclidean vs Manhattan) on the same map in different colors."""
     map_data = read_pgm_and_yaml(map_name)
     fig, ax = plt.subplots(figsize=(9, 7), dpi=150)
@@ -343,15 +351,28 @@ def compare_runs(run_dirs, out_path, map_name="room"):
             actual = load_xy_csv(os.path.join(rdir, g.get("actual_trajectory_file", "")))
 
             if len(planned) > 0:
-                ax.plot(
-                    planned[:, 0],
-                    planned[:, 1],
-                    linestyle="--",
-                    linewidth=1.8,
-                    color=color,
-                    label=f"{label_prefix} Goal {idx} (Planned)",
-                )
-            if len(actual) > 0:
+                plen = _path_length(planned)
+                if planned_only:
+                    lbl = f"{label_prefix} Planned (len={plen:.2f} m, {len(planned)} pts)"
+                    ax.plot(
+                        planned[:, 0],
+                        planned[:, 1],
+                        linestyle="-",
+                        linewidth=2.4,
+                        color=color,
+                        alpha=0.9,
+                        label=lbl,
+                    )
+                else:
+                    ax.plot(
+                        planned[:, 0],
+                        planned[:, 1],
+                        linestyle="--",
+                        linewidth=1.8,
+                        color=color,
+                        label=f"{label_prefix} Goal {idx} (Planned)",
+                    )
+            if not planned_only and len(actual) > 0:
                 ax.plot(
                     actual[:, 0],
                     actual[:, 1],
@@ -370,9 +391,9 @@ def compare_runs(run_dirs, out_path, map_name="room"):
                     start_pt[1],
                     color="limegreen",
                     edgecolors="black",
-                    s=80,
+                    s=90,
                     zorder=5,
-                    label="Start" if not start_labeled else None,
+                    label=f"Start ({start_pt[0]:.2f}, {start_pt[1]:.2f})" if not start_labeled else None,
                 )
                 start_labeled = True
             if goal_pt is not None:
@@ -382,14 +403,19 @@ def compare_runs(run_dirs, out_path, map_name="room"):
                     color="red",
                     edgecolors="black",
                     marker="*",
-                    s=150,
+                    s=160,
                     zorder=6,
-                    label="Goal" if not goal_labeled else None,
+                    label=f"Goal ({goal_pt[0]:.2f}, {goal_pt[1]:.2f})" if not goal_labeled else None,
                 )
                 goal_labeled = True
 
-    ax.set_title("Heuristic Comparison: Planned & Actual Trajectories on Map")
-    ax.legend(loc="best", fontsize=8)
+    if title:
+        ax.set_title(title)
+    elif planned_only:
+        ax.set_title("Heuristic Comparison: A* Planned Paths Only")
+    else:
+        ax.set_title("Heuristic Comparison: Planned & Actual Trajectories on Map")
+    ax.legend(loc="best", fontsize=9)
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
@@ -437,10 +463,18 @@ def main():
         help="Compare two or more run folders on a single map plot (e.g. Euclidean vs Manhattan)",
     )
     parser.add_argument("--out", default=os.path.join(DEFAULT_LOGS_DIR, "comparison.png"), help="Output path for --compare")
+    parser.add_argument("--planned-only", action="store_true", help="Plot only A* planned paths (omit actual trajectories)")
+    parser.add_argument("--title", default=None, help="Optional custom title for --compare plot")
     args = parser.parse_args()
 
     if args.compare:
-        compare_runs(args.compare, args.out, map_name=args.map or "room")
+        compare_runs(
+            args.compare,
+            args.out,
+            map_name=args.map or "room",
+            planned_only=args.planned_only,
+            title=args.title,
+        )
     else:
         plot_all_missing(logs_dir=args.logs_dir, map_name=args.map, force=args.force)
 
