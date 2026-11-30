@@ -1,0 +1,23 @@
+{
+  "heuristic": "m",
+  "heuristic_name": "Manhattan",
+  "timestamp": "20261130_131820",
+  "map_name": "room",
+  "goals": [
+    {
+      "goal_index": 1,
+      "start": [
+        0.002155204370491783,
+        -1.0334925712744924e-06
+      ],
+      "end": [
+        2.0187,
+        2.4376
+      ],
+      "planned_path_file": "planned_path_goal1.csv",
+      "actual_trajectory_file": "actual_trajectory_goal1.csv",
+      "plan_time_s": 0.807,
+      "reached": true
+    }
+  ]
+}
