@@ -51,6 +51,7 @@ class planner:
         
         # TODO PART 5 convert the cell pixels into the cartesian coordinates
         
+        # search for path via a star algorithm 
         cells = search(self.costMap, startPose, endPose, heuristic=self.heuristic)
 
         if cells is None:

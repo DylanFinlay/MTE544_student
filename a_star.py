@@ -81,14 +81,14 @@ def search(maze, start, end, heuristic="e"):
             raise ValueError("improper heuristic")
 
     start_node = Node(None, tuple(start))
-    start_node.g = 0     # cost from start Node
-    start_node.h = distance(start_node.position)   # heuristic estimated cost to end Node
-    start_node.f = start_node.g + start_node.h   # total cost
+    start_node.g = 0 # cost from start Node
+    start_node.h = distance(start_node.position) # heuristic estimated cost to end Node
+    start_node.f = start_node.g + start_node.h # total cost
 
     end_node = Node(None, tuple(end))
-    end_node.g = float("inf")      # set a large value if not defined
-    end_node.h = 0                  # heuristic estimated cost to end Node
-    end_node.f = float('inf')      # set a large value if not defined
+    end_node.g = float("inf") # set a large value if not defined
+    end_node.h = 0  # heuristic estimated cost to end Node
+    end_node.f = float('inf') # set a large value if not defined
 
     # Initialize both yet_to_visit and visited dictionary
     # in this dict we will put all node that are yet_to_visit for exploration.
@@ -143,6 +143,7 @@ def search(maze, start, end, heuristic="e"):
     """
     # TODO PART 4 find maze has got how many rows and columns
     no_rows, no_columns = maze.shape
+    # check if start and end positions are valid 
     for position in (start_node.position, end_node.position):
         if not (0 <= position[0] < no_rows and 0 <= position[1] < no_columns):
             return None
@@ -217,6 +218,8 @@ def search(maze, start, end, heuristic="e"):
                 and child.position[1] != current_node.position[1]
             )
             step_cost = sqrt(2) if is_diagonal else 1
+
+            # set g, h, and f values for the child node
             child.g = current_node.g + step_cost
             child.h = distance(child.position)
 
