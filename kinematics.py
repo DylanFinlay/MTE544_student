@@ -17,30 +17,30 @@ class mecanum_kinematics:
         self.ly=ly
         self.max_wheel_speed=max_wheel_speed
 
+        # Wheel centre positions based on robot frame, base_link (Given in ReadMe):
+        self.FL_x, self.FL_y = self.lx, self.ly # Front Left wheel
+        self.FR_x, self.FR_y = self.lx, -self.ly # Front Right wheel
+        self.RL_x, self.RL_y = -self.lx, self.ly # Rear Left wheel
+        self.RR_x, self.RR_y = -self.lx, -self.ly # Rear Right wheel
+
+        # The gamma angle, which is the 'roller axes at ground contact' is given for each wheel as +/- 45 degrees (aka pi/4), 
+        # and the tan of these angles is used for the calculation of G(theta) after.
+        # GIVENS: FL_gamma = RR_gamma = -45 degrees AND FR_gamma = RL_gamma = 45 degrees
+        self.FL_tan_gamma = self.RR_tan_gamma = -1 # tan(-45 degrees) = -1
+        self.FR_tan_gamma = self.RL_tan_gamma = 1 # tan(45 degrees) = 1
+
 
     # body twist (vx, vy, w) -> wheel angular speeds [rad/s], numpy array (fl, fr, rl, rr)
     def inverse_kinematics(self, vx, vy, w):
         # TODO Part 1: implement the inverse kinematics
         # (body twist -> wheel angular velocities in order).
 
-        # Wheel centre positions based on robot frame, base_link (Given in ReadMe):
-        FL_x, FL_y = self.lx, self.ly # Front Left wheel
-        FR_x, FR_y = self.lx, -self.ly # Front Right wheel
-        RL_x, RL_y = -self.lx, self.ly # Rear Left wheel
-        RR_x, RR_y = -self.lx, -self.ly # Rear Right wheel
-
-        # The gamma angle, which is the 'roller axes at ground contact' is given for each wheel as +/- 45 degrees (aka pi/4), 
-        # and the tan of these angles is used for the calculation of G(theta) after.
-        # GIVENS: FL_gamma = RR_gamma = -45 degrees AND FR_gamma = RL_gamma = 45 degrees
-        FL_tan_gamma = RR_tan_gamma = -1 # tan(-45 degrees) = -1
-        FR_tan_gamma = RL_tan_gamma = 1 # tan(45 degrees) = 1
-
         '''
-        Steps behind constructing the 4x4 transformation matrix G(theta).
+        Steps behind constructing the 4x4 transformation matrix G(theta), using the general form derived in the modeling 5 lecture.
 
         G(theta) ultimately gives us the relationship to calculate wheel angular speeds: [u1, u2, u3, u4]^T = (1/r) * G(theta) * [vx, vy, w]^T .
 
-        G(Theta) can be written in the base form where each row represents the multiplied [1, tan(gamma_i)] * g_i where the general form for g_i is used (derived in modeling 5 lecture).
+        G(Theta) can be written in the base form where each row represents the multiplied [1, tan(gamma_i)] * g_i where the general form for g_i is used.
         This math is simplified since the given body twist (vx, vy, w) is in the robot frame. So theta=0 and cos(theta)=1, sin(theta)=0. Giving:
 
         g_i = np.array([[1, 0, -y_i],
@@ -53,17 +53,22 @@ class mecanum_kinematics:
 
         Since tan(gamma_i) is either 1 or -1, we could write these values directly for each row/wheel. 
         However, I left the Wheel_tan_gamma variables to show the math.
+
+        Note: This matrix could have also been derived using v_wheel_i = w_hat * p_i + v where p_i is wheel center,
+        and then u_i = (1/r) * (vx_i + vy_i * tan(gamma_i)) where vx_i and vy_i are the components of v_wheel_i.
         '''
         G = np.array([
-            [1, FL_tan_gamma, -FL_y + (FL_x * FL_tan_gamma)], # Front Left wheel
-            [1, FR_tan_gamma, -FR_y + (FR_x * FR_tan_gamma)], # Front Right wheel
-            [1, RL_tan_gamma, -RL_y + (RL_x * RL_tan_gamma)], # Rear Left wheel
-            [1, RR_tan_gamma, -RR_y + (RR_x * RR_tan_gamma)] # Rear Right wheel
+            [1, self.FL_tan_gamma, -self.FL_y + (self.FL_x * self.FL_tan_gamma)], # Front Left wheel
+            [1, self.FR_tan_gamma, -self.FR_y + (self.FR_x * self.FR_tan_gamma)], # Front Right wheel
+            [1, self.RL_tan_gamma, -self.RL_y + (self.RL_x * self.RL_tan_gamma)], # Rear Left wheel
+            [1, self.RR_tan_gamma, -self.RR_y + (self.RR_x * self.RR_tan_gamma)] # Rear Right wheel
         ])
 
-        wheel_speeds = (1 / self.r) * G @ np.array([vx, vy, w])
+        # The desired wheel angular speeds [rad/s], numpy array (fl, fr, rl, rr)
+        # Using the previously mentioned, [u1, u2, u3, u4]^T = (1/r) * G(theta) * [vx, vy, w]^T
+        wheel_angular_speeds = (1 / self.r) * G @ np.array([vx, vy, w])
 
-        return wheel_speeds
+        return wheel_angular_speeds
 
 
     # Scale ALL the wheels by the same factor so that the fastest one respects
