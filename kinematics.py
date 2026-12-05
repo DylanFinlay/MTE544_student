@@ -36,7 +36,7 @@ class mecanum_kinematics:
         # (body twist -> wheel angular velocities in order).
 
         '''
-        Steps behind constructing the 4x4 transformation matrix G(theta), using the general form derived in the modeling 5 lecture.
+        Steps behind constructing the 4x3 transformation matrix G(theta), using the general form derived in the modeling 5 lecture.
 
         G(theta) ultimately gives us the relationship to calculate wheel angular speeds: [u1, u2, u3, u4]^T = (1/r) * G(theta) * [vx, vy, w]^T .
 
