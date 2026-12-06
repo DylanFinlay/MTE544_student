@@ -1,0 +1,7 @@
+2438 samples over 243.7 s
+  localization position error: mean 1.338 m, max 6.021 m, final 6.021 m
+  odometry     position error: mean 1.327 m, max 6.000 m, final 6.000 m
+  localization heading error : mean 0.487 rad, max 2.843 rad
+  odometry     heading error : mean 0.489 rad, max 2.837 rad
+
+Notes: Crashed against the second wall at the end when trying to turn around it, then crashed hard from there. Did not reach goal
