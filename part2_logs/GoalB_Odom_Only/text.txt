@@ -5,3 +5,10 @@
   odometry     heading error : mean 0.489 rad, max 2.837 rad
 
 Notes: Crashed against the second wall at the end when trying to turn around it, then crashed hard from there. Did not reach goal
+
+Decisions.py output logs:
+[-3.4993103956232736, -2.9984078681546134]
+[4.007142543792725, 3.0]
+[0, 0]
+the time took for a_star calculation was 0.03748440742492676
+reached goal
