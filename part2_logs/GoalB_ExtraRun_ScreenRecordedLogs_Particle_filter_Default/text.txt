@@ -1,0 +1,14 @@
+2398 samples over 239.7 s
+  localization position error: mean 0.023 m, max 0.043 m, final 0.025 m
+  odometry     position error: mean 0.336 m, max 0.612 m, final 0.596 m
+  localization heading error : mean 0.006 rad, max 0.133 rad
+  odometry     heading error : mean 0.037 rad, max 0.145 rad
+
+Notes: Arrived with no crash
+
+Decision logs:
+[-3.5002367005192028, -2.9997103245941963]
+[4.007142543792725, 3.028571605682373]
+[0, 0]
+the time took for a_star calculation was 0.06324267387390137
+reached goal
