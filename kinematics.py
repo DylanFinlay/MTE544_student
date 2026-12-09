@@ -36,27 +36,32 @@ class mecanum_kinematics:
         # (body twist -> wheel angular velocities in order).
 
         '''
-        Steps behind constructing the 4x3 transformation matrix G(theta), using the general form derived in the modeling 5 lecture.
+        Detailed steps behind constructing the 4x3 transformation matrix G(theta), using the general form derived in the modeling 5 lecture.
+        G(theta) ultimately gives us the relationship to calculate wheel angular speeds: [u1, u2, u3, u4]^T = (1/r) * G(theta) * [vx, vy, w]^T 
 
-        G(theta) ultimately gives us the relationship to calculate wheel angular speeds: [u1, u2, u3, u4]^T = (1/r) * G(theta) * [vx, vy, w]^T .
-
-        G(Theta) can be written in the base form where each row represents the multiplied [1, tan(gamma_i)] * g_i where the general form for g_i is used.
-        This math is simplified since the given body twist (vx, vy, w) is in the robot frame. So theta=0 and cos(theta)=1, sin(theta)=0. Giving:
+        G(Theta) can be written in the base form where each row represents the multiplied:  [1, tan(gamma_i)] * g_i 
+        This math uses the base form of g_i but it is simplified since the given body twist (vx, vy, w) is in the robot frame, which means theta=0. 
+        And each of the four wheels are aligned with the robot frame, giving beta_i=0 for all 4 wheels.
+        And so...  cos(theta+beta) = cos(0) = 1, sin(theta+beta) = sin(0) = 0. This simplifies g_i so:
 
         g_i = np.array([[1, 0, -y_i],
                         [0, 1, x_i]
         ])
 
-        So in the multiplication step, [1, tan(gamma_i)] * g_i , we can easily determine the format for each row:
+        So in the multiplication step, [1, tan(gamma_i)] * g_i , we can easily determine the 1x3 format for each row/wheel:
 
         [1, tan(gamma_i)] * g_i = [1, tan(gamma_i), -y_i + (x_i * tan(gamma_i))]
 
-        Since tan(gamma_i) is either 1 or -1, we could write these values directly for each row/wheel. 
-        However, I left the Wheel_tan_gamma variables to show the math.
+        Since tan(gamma_i) is a known 1 or -1 for each wheel, and x_i and y_i are known for each weheel, we could write these values directly for each row/wheel. 
+        However, I left the variables in matrix G to show the math.
 
         Note: This matrix could have also been derived using v_wheel_i = w_hat * p_i + v where p_i is wheel center,
         and then u_i = (1/r) * (vx_i + vy_i * tan(gamma_i)) where vx_i and vy_i are the components of v_wheel_i.
         '''
+
+        # The 4x3 transformation matrix G(theta) that relates body twist to the wheel angular speeds. 
+        # Since theta is always 0 in this system, the matrix is just a constant matrix G.
+        # Each row corresponds to a wheel. The columns correspond to the components of the body twist (vx, vy, w).
         G = np.array([
             [1, self.FL_tan_gamma, -self.FL_y + (self.FL_x * self.FL_tan_gamma)], # Front Left wheel
             [1, self.FR_tan_gamma, -self.FR_y + (self.FR_x * self.FR_tan_gamma)], # Front Right wheel
@@ -64,8 +69,8 @@ class mecanum_kinematics:
             [1, self.RR_tan_gamma, -self.RR_y + (self.RR_x * self.RR_tan_gamma)] # Rear Right wheel
         ])
 
-        # The desired wheel angular speeds [rad/s], numpy array (fl, fr, rl, rr)
-        # Using the previously mentioned, [u1, u2, u3, u4]^T = (1/r) * G(theta) * [vx, vy, w]^T
+        # The desired wheel angular speeds [rad/s] as a numpy array (fl, fr, rl, rr)
+        # Using the previously mentioned, [u1, u2, u3, u4]^T = (1/r) * G * [vx, vy, w]^T
         wheel_angular_speeds = (1 / self.r) * G @ np.array([vx, vy, w])
 
         return wheel_angular_speeds
